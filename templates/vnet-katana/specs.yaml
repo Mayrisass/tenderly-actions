@@ -1,0 +1,7 @@
+$ACTION_NAME:
+  description: Records the latest block number of the Tenderly VNet "Husband Media" (katana) into project storage.
+  function: index:recordVnetBlockFn
+  trigger:
+    type: periodic
+    periodic:
+      intervalCron: "*/5 * * * *"

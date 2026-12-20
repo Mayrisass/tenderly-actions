@@ -1,12 +1,12 @@
 import { ethers } from "hardhat";
 
 /**
- * Placeholder deployment script for the Tenderly VNet (Husband Media).
+ * Deploys Counter to the Tenderly VNet (Husband Media / katana).
  *
- * Run with:
- *   npx hardhat run scripts/deploy.ts --network tenderly_katana
+ *   npm run deploy:katana
+ *   # or: npx hardhat run scripts/deploy.ts --network tenderly_katana
  *
- * Replace the body with your real deployment once contracts/ is populated.
+ * Requires PRIVATE_KEY in the environment (see .env.example). Never commit it.
  */
 async function main() {
   const [deployer] = await ethers.getSigners();
@@ -18,14 +18,27 @@ async function main() {
   }
 
   const network = await ethers.provider.getNetwork();
-  console.log("Deploying to chain ID:", network.chainId.toString());
-  console.log("Deployer             :", deployer.address);
+  console.log("Network   :", network.name, `(chainId ${network.chainId})`);
+  console.log("Deployer  :", deployer.address);
+  console.log(
+    "Balance   :",
+    ethers.formatEther(await ethers.provider.getBalance(deployer.address)),
+    "ETH"
+  );
 
-  // Example:
-  // const Factory = await ethers.getContractFactory("MyContract");
-  // const contract = await Factory.deploy();
-  // await contract.waitForDeployment();
-  // console.log("Deployed to:", await contract.getAddress());
+  const Counter = await ethers.getContractFactory("Counter");
+  const counter = await Counter.deploy();
+  await counter.waitForDeployment();
+
+  const address = await counter.getAddress();
+  console.log("Counter   :", address);
+
+  const tx = counter.deploymentTransaction();
+  console.log("Tx hash   :", tx?.hash);
+  if (tx) {
+    await tx.wait();
+    console.log("Confirmed :", await counter.number());
+  }
 }
 
 main().catch((error) => {
