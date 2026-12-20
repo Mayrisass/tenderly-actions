@@ -61,6 +61,88 @@ The defined trigger and yaml configuration become an integral part of your proje
 
 Tenderly Web3 Actions are currently supported on the [following networks](https://docs.tenderly.co/web3-actions/references/networks).
 
+## Local Development Against a Tenderly VNet
+
+This repository is wired to the Tenderly Virtual Environment below, for contract
+development and for actions that need to read from it.
+
+| Setting | Value |
+| --- | --- |
+| VNet | Husband Media |
+| Organization | Mayrisa |
+| Network | katana |
+| RPC | `https://virtual.katana.eu.rpc.tenderly.co/mayrisa/project/187e21-b5376c` |
+
+### Layout
+
+```
+src/                  Solidity sources (shared by Foundry and Hardhat)
+test/                 Foundry tests (*.t.sol)
+test/hardhat/         Hardhat tests (*.test.ts)
+script/               Foundry deployment scripts
+scripts/              Hardhat scripts (check-vnet.ts, deploy.ts)
+templates/vnet-katana Web3 Action template that reads from the VNet
+```
+
+Both toolchains compile the same `src/` directory: `foundry.toml` sets
+`src = "src"`, and `hardhat.config.ts` sets `paths.sources = "./src"`.
+
+### Setup
+
+```bash
+npm install                 # Hardhat toolchain
+cp .env.example .env        # then paste your PRIVATE_KEY (never commit it)
+```
+
+### Common commands
+
+```bash
+# Health check: chain ID, block number, signer balance
+npm run verify:katana
+
+# Compile / test / deploy (Hardhat)
+npm run compile
+npx hardhat test
+npm run deploy:katana
+
+# Compile / test / deploy (Foundry)
+forge build
+forge test
+forge script script/Deploy.s.sol:DeployCounter --rpc-url katana --broadcast
+```
+
+Foundry needs forge-std once:
+
+```bash
+forge install foundry-rs/forge-std
+```
+
+The `katana` RPC alias comes from `[rpc_endpoints]` in `foundry.toml`, so
+`--rpc-url katana` works without repeating the URL.
+
+### Web3 Actions against the VNet
+
+`templates/vnet-katana` is an action that records the VNet's latest block number
+into project storage. It resolves the RPC URL in this order:
+
+1. secret `TENDERLY_VNET_KATANA_RPC_URL` (rotate the VNet without redeploying)
+2. the Tenderly gateway for `Network.KATANA`
+3. the VNet URL compiled into the action
+
+```bash
+tenderly actions deploy --project Mayrisa
+```
+
+Add the secret in the Tenderly dashboard, or omit it and let the gateway handle
+authentication.
+
+### Secrets
+
+- `PRIVATE_KEY` is read from the environment only; `.env` is gitignored.
+- Hardhat guards the account list: with no `PRIVATE_KEY` the config still loads,
+  so `compile`/`test` work without a key.
+- No key material is committed anywhere in this repository.
+
 ## Contributors
 
 <a href="https://github.com/Tenderly/tenderly-actions/graphs/contributors">

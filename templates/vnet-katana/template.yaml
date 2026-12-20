@@ -1,0 +1,11 @@
+# template.yaml and specs.yaml are required!
+
+files:
+  - .gitignore
+  - index.ts
+  - package.json
+  - tsconfig.json
+
+args:
+  - name: ACTION_NAME
+    description: Name the VNet action ([a-z][a-z0-9_-]*)
